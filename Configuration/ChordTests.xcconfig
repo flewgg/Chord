@@ -1,0 +1,7 @@
+PRODUCT_NAME = ChordTests
+PRODUCT_BUNDLE_IDENTIFIER = gg.flew.ChordTests
+
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/Chord.app/Contents/MacOS/Chord
+BUNDLE_LOADER = $(TEST_HOST)
+
+#include? "Local.xcconfig"
