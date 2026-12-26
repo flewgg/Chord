@@ -75,10 +75,15 @@ final class BlockRendererTests {
         deck.player.put(on: finish)
         deck.press(.previous, at: time)
         deck.press(.next, at: time)
-        for pixel in try render() {
-            try #require(pixel.x.isFinite && pixel.y.isFinite && pixel.z.isFinite && pixel.w.isFinite)
-            try #require(pixel.w >= 0 && pixel.w <= 1)
-            try #require(pixel.min() >= 0 && max(pixel.x, pixel.y, pixel.z) <= pixel.w * 1.05)
+        for (index, pixel) in try render().enumerated() {
+            let limit = pixel.w * 1.05
+            guard pixel.w >= 0, pixel.w <= 1,
+                  pixel.x >= 0, pixel.x <= limit,
+                  pixel.y >= 0, pixel.y <= limit,
+                  pixel.z >= 0, pixel.z <= limit else {
+                Issue.record("Invalid colour \(pixel) at (\(index % target.width), \(index / target.width))")
+                return
+            }
         }
     }
 
@@ -104,12 +109,15 @@ final class BlockRendererTests {
         #expect(color(at: record, in: paused).y > color(at: bare, in: paused).y + 0.05)
     }
 
-    @Test(arguments: Finish.allCases) func pressedKeysGlow(finish: Finish) throws {
-        deck.player.put(on: finish)
+    @Test func pressedKeysGlow() throws {
         let spot = DeckGeometry.center(of: .play) + SIMD2(0, 5.5)
-        let resting = linear(color(at: spot, in: try render())).max()
-        deck.press(.play, at: time)
-        #expect(linear(color(at: spot, in: try render())).max() > resting * 1.5)
+        for finish in Finish.allCases {
+            deck.player.put(on: finish)
+            let resting = linear(color(at: spot, in: try render())).max()
+            deck.press(.play, at: time)
+            #expect(linear(color(at: spot, in: try render())).max() > resting * 1.5, "\(finish)")
+            deck.release(.play, at: time)
+        }
     }
 
     /// The light under one key does not get to the far corner of the case.
