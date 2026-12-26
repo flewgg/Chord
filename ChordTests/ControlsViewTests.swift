@@ -27,14 +27,15 @@ struct ControlsViewTests {
     }
 
     @Test(arguments: Finish.allCases) func everyFinishCanBeChosen(finish: Finish) throws {
+        preferences.finish = finish.next
+        for sample in Finish.allCases {
+            let button: NSButton = try control(sample.name)
+            #expect(button.state == (sample == finish.next ? .on : .off))
+        }
+
         let button: NSButton = try control(finish.name)
         button.performClick(nil)
         #expect(preferences.finish == finish)
-        #expect(button.state == .on)
-        for other in Finish.allCases where other != finish {
-            let button: NSButton = try control(other.name)
-            #expect(button.state == .off)
-        }
     }
 
     @Test func theCaseGetsClearer() throws {
